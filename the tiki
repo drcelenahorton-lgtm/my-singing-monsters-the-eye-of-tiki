@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Singing Monsters Island</title>
+  <!-- Mobile-friendly viewport -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: radial-gradient(circle at top, #283e51, #0a0f1c);
+      color: #f5f5f5;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.2rem;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #c9d1d9;
+      margin-bottom: 1rem;
+    }
+
+    .game-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 16px;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+
+    .island {
+      min-height: 220px;
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      border-radius: 18px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .monster-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 8px 9px;
+      cursor: pointer;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 64, 175, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .monster-card.active {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 24px rgba(56, 189, 248, 0.6);
+      border-color: rgba(56, 189, 248, 0.9);
+    }
+
+    .monster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+
+    .monster-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .monster-type {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .monster-body {
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      line-height: 1.3;
+    }
+
+    .monster-steps {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 2px;
+      margin-top: 4px;
+    }
+
+    .step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      opacity: 0.6;
+    }
+
+    .step-dot.on {
+      background: #38bdf8;
+      border-color: #a5f3fc;
+      opacity: 1;
+    }
+
+    .step-dot.current {
+      box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.9);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 90px;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      box-shadow: 0 10px 18px rgba(22, 163, 74, 0.5);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #475569, #1e293b);
+      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.7);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      box-shadow: 0 10px 18px rgba(239, 68, 68, 0.6);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 10px rgba(15, 23, 42, 0.9);
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .control-row label {
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      touch-action: pan-y;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    @media (max-width: 800px) {
+      .game-container {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .panel {
+        padding: 10px 10px;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Mini Singing Monsters Island</h1>
+  <div class="subtitle">
+    Tap monsters to add/remove them • Press <b>Play Song</b> to start the loop
+  </div>
+
+  <div class="game-container">
+    <!-- Island / Monsters -->
+    <div class="panel">
+      <h2>Island Monsters</h2>
+      <div id="island" class="island">
+        <!-- Monster cards are injected here by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="panel">
+      <h2>Song Controls</h2>
+      <div class="controls">
+        <div class="button-row">
+          <button id="playBtn">▶ Play Song</button>
+          <button id="stopBtn" class="danger">■ Stop</button>
+          <button id="clearBtn" class="secondary">Reset Monsters</button>
+        </div>
+
+        <div class="control-row">
+          <label for="tempoSlider">
+            Tempo
+            <span><span id="tempoValue">110</span> BPM</span>
+          </label>
+          <input id="tempoSlider" type="range" min="60" max="160" value="110" />
+        </div>
+
+        <div class="control-row">
+          <label for="volumeSlider">
+            Volume
+            <span><span id="volumeValue">80</span>%</span>
+          </label>
+          <input id="volumeSlider" type="range" min="0" max="100" value="80" />
+        </div>
+
+        <div class="status" id="status">
+          <span class="pill">
+            <span class="pill-dot" id="statusDot"></span>
+            <span id="statusText">Stopped</span>
+          </span>
+          <div style="margin-top: 4px;">
+            Step: <span id="stepText">–</span> / 16 • Active monsters: <span id="activeCount">0</span>
+          </div>
+        </div>
+
+        <div style="font-size: 0.75rem; color: #cbd5f5;">
+          Tip: Try different monster combos at slow and fast tempos for different vibes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----- MONSTER DEFINITIONS -----
+    const monsters = [
+      {
+        id: "boomer",
+        name: "Boomer",
+        type: "Bass Drum",
+        pattern: [0, 4, 8, 12],
+        frequency: 80
+      },
+      {
+        id: "clinky",
+        name: "Clinky",
+        type: "Bell",
+        pattern: [2, 6, 10, 14],
+        frequency: 660
+      },
+      {
+        id: "hummie",
+        name: "Hummie",
+        type: "Pad",
+        pattern: [0, 1, 2, 3, 8, 9, 10, 11],
+        frequency: 260
+      },
+      {
+        id: "chirp",
+        name: "Chirp",
+        type: "Lead",
+        pattern: [1, 3, 5, 7, 9, 11, 13, 15],
+        frequency: 520
+      }
+    ];
+
+    // ----- AUDIO SETUP -----
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.8;
+    masterGain.connect(audioCtx.destination);
+
+    // ----- GAME STATE -----
+    let isPlaying = false;
+    let currentStep = 0;
+    let tempo = 110;
+    let loopIntervalId = null;
+    const stepsPerBeat = 4;
+    let activeMonsters = new Set();
+
+    // DOM elements
+    const islandEl = document.getElementById("island");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const tempoSlider = document.getElementById("tempoSlider");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const tempoValue = document.getElementById("tempoValue");
+    const volumeValue = document.getElementById("volumeValue");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const stepText = document.getElementById("stepText");
+    const activeCount = document.getElementById("activeCount");
+
+    function playNote(frequency, durationSeconds) {
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.frequency.value = frequency;
+      osc.type = frequency < 150 ? "sine" : "triangle";
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(1, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSeconds);
+
+      osc.start(now);
+      osc.stop(now + durationSeconds + 0.05);
+    }
+
+    function renderMonsters() {
+      islandEl.innerHTML = "";
+
+      monsters.forEach((monster) => {
+        const card = document.createElement("div");
+        card.className = "monster-card";
+        card.dataset.id = monster.id;
+
+        const header = document.createElement("div");
+        header.className = "monster-header";
+
+        const name = document.createElement("div");
+        name.className = "monster-name";
+        name.textContent = monster.name;
+
+        const type = document.createElement("div");
+        type.className = "monster-type";
+        type.textContent = monster.type;
+
+        header.appendChild(name);
+        header.appendChild(type);
+
+        const body = document.createElement("div");
+        body.className = "monster-body";
+        body.innerHTML = `
+          Pitch: <strong>${monster.frequency} Hz</strong><br />
+          Steps: ${monster.pattern.length} / 16
+        `;
+
+        const stepsContainer = document.createElement("div");
+        stepsContainer.className = "monster-steps";
+
+        for (let i = 0; i < 16; i++) {
+          const dot = document.createElement("div");
+          dot.className = "step-dot";
+          if (monster.pattern.includes(i)) dot.classList.add("on");
+          dot.dataset.monsterId = monster.id;
+          dot.dataset.stepIndex = i.toString();
+          stepsContainer.appendChild(dot);
+        }
+
+        card.appendChild(header);
+        card.appendChild(body);
+        card.appendChild(stepsContainer);
+
+        card.addEventListener("click", () => toggleMonster(monster.id));
+
+        islandEl.appendChild(card);
+      });
+
+      updateUIState();
+    }
+
+    function toggleMonster(id) {
+      if (activeMonsters.has(id)) {
+        activeMonsters.delete(id);
+      } else {
+        activeMonsters.add(id);
+      }
+      updateUIState();
+    }
+
+    function clearMonsters() {
+      activeMonsters.clear();
+      updateUIState();
+    }
+
+    function getStepDurationMs() {
+      return (60000 / tempo) / stepsPerBeat;
+    }
+
+    function startLoop() {
+      if (isPlaying) return;
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      isPlaying = true;
+      currentStep = 0;
+
+      if (loopIntervalId) clearInterval(loopIntervalId);
+
+      loopIntervalId = setInterval(() => {
+        tick();
+      }, getStepDurationMs());
+
+      updateUIState();
+    }
+
+    function stopLoop() {
+      isPlaying = false;
+      if (loopIntervalId) {
+        clearInterval(loopIntervalId);
+        loopIntervalId = null;
+      }
+      stepText.textContent = "–";
+      clearCurrentStepHighlights();
+      updateUIState();
+    }
+
+    function tick() {
+      const step = currentStep;
+      highlightCurrentStep(step);
+
+      monsters.forEach((monster) => {
+        if (!activeMonsters.has(monster.id)) return;
+        if (monster.pattern.includes(step)) {
+          const beatDurationSec = 60 / tempo;
+          const noteDurationSec = beatDurationSec * 0.6;
+          playNote(monster.frequency, noteDurationSec);
+        }
+      });
+
+      stepText.textContent = step + 1;
+      currentStep = (currentStep + 1) % 16;
+    }
+
+    function clearCurrentStepHighlights() {
+      document.querySelectorAll(".step-dot.current").forEach((el) =>
+        el.classList.remove("current")
+      );
+    }
+
+    function highlightCurrentStep(stepIndex) {
+      clearCurrentStepHighlights();
+      document
+        .querySelectorAll(`.step-dot[data-step-index="${stepIndex}"]`)
+        .forEach((el) => el.classList.add("current"));
+    }
+
+    function updateUIState() {
+      document.querySelectorAll(".monster-card").forEach((card) => {
+        const id = card.dataset.id;
+        if (activeMonsters.has(id)) card.classList.add("active");
+        else card.classList.remove("active");
+      });
+
+      activeCount.textContent = activeMonsters.size.toString();
+
+      if (isPlaying) {
+        statusText.textContent = "Playing";
+        statusDot.style.background = "#22c55e";
+      } else {
+        statusText.textContent = "Stopped";
+        statusDot.style.background = "#ef4444";
+      }
+
+      tempoValue.textContent = tempo.toString();
+      const volumePercent = Math.round(masterGain.gain.value * 100);
+      volumeValue.textContent = volumePercent.toString();
+    }
+
+    playBtn.addEventListener("click", startLoop);
+    stopBtn.addEventListener("click", stopLoop);
+    clearBtn.addEventListener("click", () => {
+      clearMonsters();
+      stopLoop();
+    });
+
+    tempoSlider.addEventListener("input", (e) => {
+      tempo = parseInt(e.target.value, 10) || 110;
+      tempoValue.textContent = tempo.toString();
+
+      if (isPlaying) {
+        clearInterval(loopIntervalId);
+        loopIntervalId = setInterval(() => {
+          tick();
+        }, getStepDurationMs());
+      }
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10) / 100;
+      masterGain.gain.value = v;
+      volumeValue.textContent = (v * 100).toFixed(0);
+    });
+
+    renderMonsters();
+    updateUIState();
+  </script>
+</body>
+</html>
